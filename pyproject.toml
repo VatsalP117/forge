@@ -21,3 +21,6 @@ forge = "forge.cli:app"
 
 [tool.hatch.build.targets.wheel]
 packages = ["forge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
