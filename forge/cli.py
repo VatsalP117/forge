@@ -3,7 +3,19 @@
 import typer
 from rich.console import Console
 
-from forge.commands import init, checkin, today, log_cmd, review, status, doctor, exercises, ask_cmd
+from forge.commands import (
+    init,
+    checkin,
+    today,
+    log_cmd,
+    review,
+    status,
+    doctor,
+    exercises,
+    ask_cmd,
+    edit_cmd,
+    plan_cmd,
+)
 
 app = typer.Typer(
     name="forge",
@@ -24,6 +36,8 @@ app.command("review")(review.review)
 app.command("status")(status.status)
 app.command("doctor")(doctor.doctor)
 app.command("ask")(ask_cmd.ask)
+app.command("edit")(edit_cmd.edit)
+app.command("plan")(plan_cmd.plan)
 
 
 if __name__ == "__main__":
