@@ -1,0 +1,60 @@
+"""OpenAI-compatible AI client for Forge."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+def get_client():
+    """Return an OpenAI client (lazy import so CLI is fast when not needed)."""
+    from openai import OpenAI
+
+    return OpenAI(
+        api_key=os.environ.get("OPENAI_API_KEY", ""),
+        base_url=os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+    )
+
+
+def get_model() -> str:
+    return os.environ.get("OPENAI_MODEL", "gpt-4o")
+
+
+def load_prompt(name: str) -> str:
+    """Load a prompt file from prompts/. Falls back to built-in default."""
+    from forge.storage import prompt_path
+
+    p = prompt_path(name)
+    if p.exists():
+        return p.read_text()
+    # Fall back to package-bundled prompts
+    builtin = Path(__file__).parent / "prompts" / f"{name}.md"
+    if builtin.exists():
+        return builtin.read_text()
+    return ""
+
+
+def chat(
+    *,
+    system: str,
+    user: str,
+    model: str | None = None,
+    temperature: float = 0.4,
+    max_tokens: int = 2048,
+) -> str:
+    """Send a chat completion request and return the response text."""
+    client = get_client()
+    response = client.chat.completions.create(
+        model=model or get_model(),
+        messages=[
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        temperature=temperature,
+        max_tokens=max_tokens,
+    )
+    return response.choices[0].message.content or ""
