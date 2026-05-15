@@ -215,8 +215,42 @@ def _save_and_summarise_workout(workout: WorkoutLog) -> None:
     md = _format_workout_md(workout)
     write_md(workout_log_path(workout.date), md)
 
+    # Track progression for each exercise
+    progression_notes: list[str] = []
+    for ex in workout.exercises:
+        if ex.skipped or not ex.sets:
+            continue
+        loads = [s.load_kg for s in ex.sets if s.load_kg is not None]
+        reps_list = [s.reps for s in ex.sets if s.reps is not None]
+        rpes = [s.rpe for s in ex.sets if s.rpe is not None]
+        if not loads or not reps_list:
+            continue
+        top_load = max(loads)
+        avg_rpe = sum(rpes) / len(rpes) if rpes else None
+        # Use the most common rep range top (assume rep target = max reps achieved or 12 if unknown)
+        rep_range_top = max(reps_list)
+        try:
+            from forge.progression import record_exercise
+            result = record_exercise(
+                name=ex.name,
+                sets_completed=len([s for s in ex.sets if not s.note.startswith("skip")]),
+                reps_achieved=reps_list,
+                load_kg=top_load,
+                rpe=avg_rpe,
+                rep_range_top=rep_range_top,
+                log_date=workout.date,
+            )
+            progression_notes.append(f"**{ex.name}:** {result['summary']}")
+        except Exception:
+            pass
+
     # Display summary
     console.print(Panel(md, title=f"Workout — {workout.date.isoformat()}", border_style="green"))
+
+    if progression_notes:
+        console.print("\n[bold cyan]Progression Tracking:[/bold cyan]")
+        for note in progression_notes:
+            console.print(f"  • {note}")
 
     # AI: next session adjustments
     plan_text = read_md(current_plan_path())
