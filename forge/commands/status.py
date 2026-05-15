@@ -66,7 +66,11 @@ def status() -> None:
     table.add_row("This week", completion)
 
     # Weight trend
-    weight_info = _weight_trend()
+    try:
+        from forge.trends import get_trend_summary
+        weight_info = get_trend_summary()
+    except Exception:
+        weight_info = _weight_trend()
     if weight_info:
         table.add_row("Weight trend", weight_info)
 
