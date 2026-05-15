@@ -1,0 +1,232 @@
+[
+  {
+    "id": "barbell_squat",
+    "name": "Barbell Squat",
+    "category": "legs",
+    "primary_muscles": ["quads", "glutes"],
+    "secondary_muscles": ["hamstrings", "core", "lower_back"],
+    "equipment": ["barbell"],
+    "movement_pattern": "squat",
+    "substitutions": ["goblet_squat", "leg_press", "hack_squat", "db_squat"]
+  },
+  {
+    "id": "deadlift",
+    "name": "Deadlift",
+    "category": "legs",
+    "primary_muscles": ["hamstrings", "glutes", "lower_back"],
+    "secondary_muscles": ["quads", "traps", "core"],
+    "equipment": ["barbell"],
+    "movement_pattern": "hinge",
+    "substitutions": ["romanian_deadlift", "trap_bar_deadlift", "cable_pull_through"]
+  },
+  {
+    "id": "romanian_deadlift",
+    "name": "Romanian Deadlift",
+    "category": "legs",
+    "primary_muscles": ["hamstrings", "glutes"],
+    "secondary_muscles": ["lower_back", "core"],
+    "equipment": ["barbell", "dumbbells"],
+    "movement_pattern": "hinge",
+    "substitutions": ["deadlift", "leg_curl", "good_morning"]
+  },
+  {
+    "id": "bench_press",
+    "name": "Barbell Bench Press",
+    "category": "push",
+    "primary_muscles": ["chest"],
+    "secondary_muscles": ["front_delts", "triceps"],
+    "equipment": ["barbell", "bench"],
+    "movement_pattern": "horizontal_push",
+    "substitutions": ["db_bench_press", "incline_db_press", "cable_fly", "push_up"]
+  },
+  {
+    "id": "incline_db_press",
+    "name": "Incline Dumbbell Press",
+    "category": "push",
+    "primary_muscles": ["upper_chest"],
+    "secondary_muscles": ["front_delts", "triceps"],
+    "equipment": ["dumbbells", "bench"],
+    "movement_pattern": "incline_push",
+    "substitutions": ["incline_barbell_press", "cable_fly", "pec_deck"]
+  },
+  {
+    "id": "overhead_press",
+    "name": "Overhead Press",
+    "category": "push",
+    "primary_muscles": ["front_delts", "side_delts"],
+    "secondary_muscles": ["triceps", "upper_chest", "core"],
+    "equipment": ["barbell"],
+    "movement_pattern": "vertical_push",
+    "substitutions": ["db_shoulder_press", "arnold_press", "landmine_press"]
+  },
+  {
+    "id": "db_shoulder_press",
+    "name": "Dumbbell Shoulder Press",
+    "category": "push",
+    "primary_muscles": ["front_delts", "side_delts"],
+    "secondary_muscles": ["triceps"],
+    "equipment": ["dumbbells"],
+    "movement_pattern": "vertical_push",
+    "substitutions": ["overhead_press", "arnold_press", "machine_shoulder_press"]
+  },
+  {
+    "id": "barbell_row",
+    "name": "Barbell Row",
+    "category": "pull",
+    "primary_muscles": ["lats", "mid_back"],
+    "secondary_muscles": ["rear_delts", "biceps", "traps"],
+    "equipment": ["barbell"],
+    "movement_pattern": "horizontal_pull",
+    "substitutions": ["db_row", "cable_row", "chest_supported_row", "t_bar_row"]
+  },
+  {
+    "id": "lat_pulldown",
+    "name": "Lat Pulldown",
+    "category": "pull",
+    "primary_muscles": ["lats"],
+    "secondary_muscles": ["mid_back", "biceps", "rear_delts"],
+    "equipment": ["cable_machine"],
+    "movement_pattern": "vertical_pull",
+    "substitutions": ["pull_up", "assisted_pull_up", "cable_row"]
+  },
+  {
+    "id": "pull_up",
+    "name": "Pull-Up",
+    "category": "pull",
+    "primary_muscles": ["lats"],
+    "secondary_muscles": ["mid_back", "biceps", "rear_delts"],
+    "equipment": ["pull_up_bar"],
+    "movement_pattern": "vertical_pull",
+    "substitutions": ["lat_pulldown", "assisted_pull_up", "cable_row"]
+  },
+  {
+    "id": "cable_row",
+    "name": "Seated Cable Row",
+    "category": "pull",
+    "primary_muscles": ["mid_back", "lats"],
+    "secondary_muscles": ["rear_delts", "biceps"],
+    "equipment": ["cable_machine"],
+    "movement_pattern": "horizontal_pull",
+    "substitutions": ["barbell_row", "db_row", "chest_supported_row"]
+  },
+  {
+    "id": "cable_lateral_raise",
+    "name": "Cable Lateral Raise",
+    "category": "push",
+    "primary_muscles": ["side_delts"],
+    "secondary_muscles": [],
+    "equipment": ["cable_machine"],
+    "movement_pattern": "lateral_raise",
+    "substitutions": ["db_lateral_raise", "machine_lateral_raise"]
+  },
+  {
+    "id": "leg_press",
+    "name": "Leg Press",
+    "category": "legs",
+    "primary_muscles": ["quads", "glutes"],
+    "secondary_muscles": ["hamstrings"],
+    "equipment": ["leg_press_machine"],
+    "movement_pattern": "squat",
+    "substitutions": ["barbell_squat", "goblet_squat", "hack_squat"]
+  },
+  {
+    "id": "leg_curl",
+    "name": "Leg Curl",
+    "category": "legs",
+    "primary_muscles": ["hamstrings"],
+    "secondary_muscles": [],
+    "equipment": ["leg_curl_machine"],
+    "movement_pattern": "knee_flexion",
+    "substitutions": ["romanian_deadlift", "nordic_curl", "stability_ball_curl"]
+  },
+  {
+    "id": "leg_extension",
+    "name": "Leg Extension",
+    "category": "legs",
+    "primary_muscles": ["quads"],
+    "secondary_muscles": [],
+    "equipment": ["leg_extension_machine"],
+    "movement_pattern": "knee_extension",
+    "substitutions": ["leg_press", "step_up", "terminal_knee_extension"]
+  },
+  {
+    "id": "hip_thrust",
+    "name": "Barbell Hip Thrust",
+    "category": "legs",
+    "primary_muscles": ["glutes"],
+    "secondary_muscles": ["hamstrings", "core"],
+    "equipment": ["barbell", "bench"],
+    "movement_pattern": "hip_extension",
+    "substitutions": ["db_hip_thrust", "glute_bridge", "cable_kickback"]
+  },
+  {
+    "id": "bulgarian_split_squat",
+    "name": "Bulgarian Split Squat",
+    "category": "legs",
+    "primary_muscles": ["quads", "glutes"],
+    "secondary_muscles": ["hamstrings", "core"],
+    "equipment": ["dumbbells", "bench"],
+    "movement_pattern": "single_leg_squat",
+    "substitutions": ["lunge", "step_up", "leg_press"]
+  },
+  {
+    "id": "face_pull",
+    "name": "Face Pull",
+    "category": "pull",
+    "primary_muscles": ["rear_delts", "traps"],
+    "secondary_muscles": ["rotator_cuff"],
+    "equipment": ["cable_machine"],
+    "movement_pattern": "face_pull",
+    "substitutions": ["band_pull_apart", "db_rear_delt_fly", "reverse_pec_deck"]
+  },
+  {
+    "id": "bicep_curl",
+    "name": "Bicep Curl",
+    "category": "pull",
+    "primary_muscles": ["biceps"],
+    "secondary_muscles": ["brachialis"],
+    "equipment": ["dumbbells", "barbell", "cable_machine"],
+    "movement_pattern": "elbow_flexion",
+    "substitutions": ["hammer_curl", "preacher_curl", "incline_curl"]
+  },
+  {
+    "id": "tricep_pushdown",
+    "name": "Tricep Pushdown",
+    "category": "push",
+    "primary_muscles": ["triceps"],
+    "secondary_muscles": [],
+    "equipment": ["cable_machine"],
+    "movement_pattern": "elbow_extension",
+    "substitutions": ["overhead_tricep_extension", "skull_crusher", "dip"]
+  },
+  {
+    "id": "calf_raise",
+    "name": "Standing Calf Raise",
+    "category": "legs",
+    "primary_muscles": ["calves"],
+    "secondary_muscles": [],
+    "equipment": ["calf_raise_machine", "dumbbells"],
+    "movement_pattern": "plantar_flexion",
+    "substitutions": ["seated_calf_raise", "leg_press_calf_raise"]
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "category": "core",
+    "primary_muscles": ["core"],
+    "secondary_muscles": ["shoulders", "glutes"],
+    "equipment": [],
+    "movement_pattern": "isometric_core",
+    "substitutions": ["ab_wheel", "dead_bug", "hollow_body_hold"]
+  },
+  {
+    "id": "incline_walk",
+    "name": "Incline Treadmill Walk",
+    "category": "cardio",
+    "primary_muscles": ["calves", "glutes"],
+    "secondary_muscles": [],
+    "equipment": ["treadmill"],
+    "movement_pattern": "cardio",
+    "substitutions": ["stationary_bike", "elliptical", "outdoor_walk"]
+  }
+]
