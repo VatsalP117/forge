@@ -42,18 +42,38 @@ bun run src/index.ts
 
 Running `forge` with no arguments opens the full-screen OpenTUI interface.
 
-- **Left sidebar:** overview, init, check-in, today, workout, nutrition, ask, review, status, doctor, plan, exercises, files
-- **Main session pane:** streaming command/workflow output
-- **Composer pane:** mode-specific draft editor or command input
-- **Context pane:** status snapshot plus help/file preview
+- **Main transcript:** one scrolling session feed, like a chat shell
+- **Bottom composer:** type freeform questions or slash commands
+- **Right rail:** session info, current status snapshot, command/file preview
+- **No command sidebar:** workflows now run through `/command` routing instead of screen switching
 
 Core keys:
 
 - `ctrl+enter` run current workflow
-- `alt+j` / `alt+k` move between screens
-- `ctrl+l` reset the current draft
+- `ctrl+l` clear the composer
+- `ctrl+k` clear the transcript
+- `ctrl+p` start a slash command
 - `ctrl+q` quit
-- `ctrl+o/i/c/t/w/n/a/r/s/d/p/e/f` jump directly to a screen
+
+Common slash commands:
+
+```text
+/help
+/status
+/today
+/checkin
+/workout
+/nutrition
+/review
+/plan
+/doctor
+/exercises
+/file plan
+/init
+/context full
+```
+
+Plain text without a slash is treated as an AI coach question.
 
 ## CLI Surface
 
