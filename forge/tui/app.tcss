@@ -1,0 +1,82 @@
+Screen {
+  layout: vertical;
+}
+
+#body {
+  layout: horizontal;
+  height: 1fr;
+}
+
+#sidebar {
+  width: 28;
+  padding: 1;
+  border-right: heavy $accent;
+  background: $surface;
+}
+
+#brand {
+  content-align: center middle;
+  text-style: bold;
+  padding: 1 0;
+}
+
+#forge-path {
+  color: $text-muted;
+  padding-bottom: 1;
+}
+
+.nav-button {
+  width: 100%;
+  margin-bottom: 1;
+}
+
+.nav-button.active {
+  background: $accent;
+  color: $text;
+}
+
+#content {
+  width: 1fr;
+  height: 1fr;
+}
+
+.view {
+  padding: 1 2;
+  width: 100%;
+  height: 100%;
+}
+
+.split-view > VerticalScroll {
+  width: 1fr;
+  height: 100%;
+  padding-right: 1;
+}
+
+.form-pane {
+  border: round $accent;
+  padding: 1;
+}
+
+.view-title {
+  text-style: bold;
+  margin-bottom: 1;
+}
+
+.view-subtitle {
+  color: $text-muted;
+  margin-bottom: 1;
+}
+
+.action-button {
+  margin: 1 0;
+}
+
+.output {
+  border: round $secondary;
+  padding: 1;
+  width: 100%;
+}
+
+Input, TextArea, Checkbox {
+  margin-bottom: 1;
+}

@@ -9,12 +9,14 @@ from rich.console import Console
 from rich.table import Table
 
 from forge.storage import forge_dir
+from forge.tui_bridge import _ensure_exercises_seeded
 
 console = Console()
 app = typer.Typer(no_args_is_help=True)
 
 
 def _load_exercises() -> list[dict]:
+    _ensure_exercises_seeded()
     p = forge_dir() / "data" / "exercises.json"
     if not p.exists():
         return []
