@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from forge.models import BodyWeightEntry, CheckIn
-from forge.storage import append_jsonl, read_jsonl, read_json, write_json, read_md, write_md
+from forge.storage import append_jsonl, default_forge_dir, forge_dir, read_jsonl, read_json, write_json, read_md, write_md
 
 
 class TestJsonHelpers:
@@ -25,6 +25,16 @@ class TestJsonHelpers:
         p = tmp_path / "nope.json"
         assert read_json(p) is None
         assert read_json(p, default={}) == {}
+
+
+class TestForgeDir:
+    def test_defaults_to_home_forge_dir(self, monkeypatch):
+        monkeypatch.delenv("FORGE_DIR", raising=False)
+        assert forge_dir() == default_forge_dir()
+
+    def test_env_override_expands_user(self, monkeypatch):
+        monkeypatch.setenv("FORGE_DIR", "~/custom-forge")
+        assert forge_dir() == Path.home() / "custom-forge"
 
 
 class TestJsonlHelpers:

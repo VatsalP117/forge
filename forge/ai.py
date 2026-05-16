@@ -7,7 +7,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from forge.storage import default_forge_dir
+
 load_dotenv()
+load_dotenv(default_forge_dir() / ".env", override=False)
 
 
 def get_client():

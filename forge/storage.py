@@ -13,12 +13,17 @@ from pydantic import BaseModel
 T = TypeVar("T", bound=BaseModel)
 
 
+def default_forge_dir() -> Path:
+    """Return the default global Forge data directory."""
+    return Path.home() / ".forge"
+
+
 def forge_dir() -> Path:
     """Return the forge project root (directory containing memory/, logs/, etc.)."""
     env = os.environ.get("FORGE_DIR")
     if env:
-        return Path(env)
-    return Path.cwd()
+        return Path(env).expanduser()
+    return default_forge_dir()
 
 
 def _ensure(path: Path) -> Path:

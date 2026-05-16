@@ -14,8 +14,8 @@ cd path/to/forge
 python3 -m venv .venv
 source .venv/bin/activate
 
-# Install
-pip install -e .
+# Install globally as a CLI
+python3 -m pip install --user .
 
 # Configure your OpenAI API key
 cp .env.example .env
@@ -73,7 +73,7 @@ forge --help           # All commands
 
 ## Data
 
-All data lives locally — human-readable, diffable, backuppable:
+All data lives locally in `~/.forge` by default — human-readable, diffable, backuppable:
 
 ```
 memory/         profile.md, goals.md, current-plan.md, coach-rules.md
@@ -114,7 +114,7 @@ forge/
 - `OPENAI_API_KEY` — required
 - `OPENAI_BASE_URL` — optional (default: `https://api.openai.com/v1`)
 - `OPENAI_MODEL` — optional (default: `gpt-4o`)
-- `FORGE_DIR` — optional (default: current directory)
+- `FORGE_DIR` — optional (default: `~/.forge`)
 
 For DeepSeek V4 Flash:
 
