@@ -44,12 +44,13 @@ Running `forge` with no arguments opens the full-screen OpenTUI interface.
 
 - **Main transcript:** one scrolling session feed, like a chat shell
 - **Bottom composer:** type freeform questions or slash commands
-- **Right rail:** session info, current status snapshot, command/file preview
+- **Right rail:** wider session info rail with current status snapshot and command/file preview
 - **No command sidebar:** workflows now run through `/command` routing instead of screen switching
+- **Empty state:** new sessions open on a centered landing shell instead of a pre-filled transcript
 
 Core keys:
 
-- `ctrl+enter` run current workflow
+- `enter` run current workflow
 - `ctrl+l` clear the composer
 - `ctrl+k` clear the transcript
 - `ctrl+p` start a slash command
@@ -73,7 +74,7 @@ Common slash commands:
 /context full
 ```
 
-Plain text without a slash is treated as an AI coach question.
+Plain text without a slash is treated as an AI coach question. For `/init` and `/nutrition`, inline key/value input works best with `;` separators.
 
 ## CLI Surface
 
