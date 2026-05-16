@@ -14,7 +14,9 @@
     "start": "bun run src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "build": "bun run scripts/build.ts"
+    "build": "bun run scripts/build.ts",
+    "link-cli": "bun link",
+    "unlink-cli": "bun unlink"
   },
   "dependencies": {
     "@opentui/core": "0.2.11",

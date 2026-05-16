@@ -285,7 +285,7 @@ export function buildCli(argv = hideBin(process.argv)) {
     .strict()
 }
 
-async function main() {
+export async function main() {
   const args = hideBin(process.argv)
   if (args.length === 0) {
     await launchTui()
