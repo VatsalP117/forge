@@ -2,7 +2,7 @@
 
 > Every day I tell it what is true. It updates what I should do next.
 
-A local-first CLI coaching OS built with Python + Typer + Pydantic + Rich.
+A local-first coaching OS built with Python + Typer + Textual + Pydantic + Rich.
 
 ## Setup
 
@@ -21,8 +21,33 @@ python3 -m pip install --user .
 cp .env.example .env
 # Edit .env and set OPENAI_API_KEY
 
-# Initialize your profile
+# Launch the full-screen TUI
+forge
+```
+
+## Full-screen TUI
+
+`forge` now opens a full-screen Textual interface by default.
+
+- **Sidebar navigation:** Dashboard, Setup, Check-in, Today, Workout, Nutrition, Review, Ask, Exercises, Doctor, Plan, Files
+- **Keyboard shortcuts:** `d s c t w n r a e o p f q`
+- **Default storage:** `~/.forge`
+- **Same command surface preserved:** every legacy subcommand still works
+
+If you prefer explicit launch:
+
+```bash
+forge tui
+```
+
+If you want one-off scripted flows, all command-style entry points still exist:
+
+```bash
 forge init
+forge checkin
+forge today
+forge log workout --paste "bench 3x8 @ 80, row 3x10 @ 60"
+forge review week
 ```
 
 ## Daily Workflow (< 2 minutes)
@@ -70,6 +95,7 @@ forge --help           # All commands
 | `forge ask "..."` | Free-form AI coach question |
 | `forge edit <target>` | Edit profile/goals/plan/rules/notes |
 | `forge exercises search` | Browse exercise library |
+| `forge tui` | Explicitly launch the full-screen TUI |
 
 ## Data
 
@@ -104,6 +130,8 @@ forge/
   progression.py  — Double-progression tracking
   trends.py       — Body weight EMA + stall detection
   ai.py           — OpenAI-compatible client + prompt loader
+  tui_bridge.py   — TUI bridge into existing CLI workflows
+  tui/            — Full-screen Textual application
   prompts/        — Built-in prompt files (overridable in project root)
   commands/       — One module per command
 ```
