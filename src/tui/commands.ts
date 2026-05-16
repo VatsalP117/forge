@@ -56,10 +56,10 @@ const initTemplateBody = [
 ].join("\n")
 
 export const commandTemplates = {
-  init: `/init\n${initTemplateBody}`,
-  checkin: ["/checkin", "Weight 75kg", "Sleep 7.5h", "Energy 7/10", "Stress 3/10", "Soreness quads 4/10", "Motivation 8/10", "Available time 60 min"].join("\n"),
-  workout: ["/workout", "Bench press 3x8 @ 70kg rpe 8", "Row 3x10 @ 55kg rpe 7", "Squat 3x6 @ 100kg rpe 8", "Session duration 65 min"].join("\n"),
-  nutrition: ["/nutrition", "date: today", "calories: 2200", "protein_g: 170", "carbs_g: 220", "fats_g: 65", "water_l: 3", "meals: 4", "adherence: 8", "note: solid day"].join("\n"),
+  init: `/init ${initTemplateBody.split("\n").join("; ")}`,
+  checkin: "/checkin Weight 75kg; Sleep 7.5h; Energy 7/10; Stress 3/10; Soreness quads 4/10; Motivation 8/10; Available time 60 min",
+  workout: "/workout Bench press 3x8 @ 70kg rpe 8; Row 3x10 @ 55kg rpe 7; Squat 3x6 @ 100kg rpe 8; Session duration 65 min",
+  nutrition: "/nutrition date: today; calories: 2200; protein_g: 170; carbs_g: 220; fats_g: 65; water_l: 3; meals: 4; adherence: 8; note: solid day",
 } as const
 
 function canonicalCommand(raw: string): SlashCommand {
@@ -137,6 +137,7 @@ export function normalizeFileTarget(value: string): FileTarget {
 function parseKeyValueDraft(draft: string): Record<string, string> {
   return Object.fromEntries(
     draft
+      .replace(/\s*;\s*/g, "\n")
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean)
@@ -205,13 +206,13 @@ export function slashCommandsHelp(askFullContext: boolean): string {
     "/today [green] - generate today's training session",
     "/checkin <note> - parse a natural-language daily check-in",
     "/workout <note> - parse and save a workout log",
-    "/nutrition <key:value block> - save nutrition data",
+    "/nutrition <key:value; ...> - save nutrition data",
     "/review [preview] - weekly review (default applies updates; preview skips apply)",
     "/plan [apply] - next-week schedule preview (apply appends to plan)",
     "/doctor - validate setup and data health",
     "/exercises <query> - search the exercise library",
     "/file <profile|goals|plan|rules|notes> - preview a memory file",
-    "/init <key:value block> - create or rewrite the profile",
+    "/init <key:value; ...> - create or rewrite the profile",
     `/context <full|brief> - ask mode is currently ${askFullContext ? "full" : "brief"}`,
     "/clear - clear the transcript",
     "",

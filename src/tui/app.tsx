@@ -1,6 +1,6 @@
 /** @jsxImportSource @opentui/solid */
 
-import { createCliRenderer, type CliRenderer, type TextareaRenderable } from "@opentui/core"
+import { createCliRenderer, type CliRenderer, type InputRenderable } from "@opentui/core"
 import { createDefaultOpenTuiKeymap } from "@opentui/keymap/opentui"
 import { KeymapProvider, useBindings } from "@opentui/keymap/solid"
 import { render } from "@opentui/solid"
@@ -56,19 +56,11 @@ function looksLikeDisabled(value: string): boolean {
   return /\b(brief|off|false|0|no|preview|dry)\b/i.test(value)
 }
 
-function ForgeApp(props: { renderer: CliRenderer }) {
-  let promptEditor: TextareaRenderable | undefined
+export function ForgeApp(props: { renderer: CliRenderer }) {
+  let promptInput: InputRenderable | undefined
 
   const [prompt, setPrompt] = createSignal("")
-  const [turns, setTurns] = createSignal<Turn[]>([
-    {
-      id: crypto.randomUUID(),
-      role: "info",
-      title: "Forge shell ready",
-      body: "Type /help for commands, or just ask a question.",
-      timestamp: nowLabel(),
-    },
-  ])
+  const [turns, setTurns] = createSignal<Turn[]>([])
   const [prefs, setPrefs] = createStore({
     askFullContext: false,
   })
@@ -83,13 +75,22 @@ function ForgeApp(props: { renderer: CliRenderer }) {
 
   const sessionStartedAt = new Date().toISOString()
   const transcriptCount = createMemo(() => turns().length)
+  const showEmptyState = createMemo(() => transcriptCount() === 0)
+
+  const focusPromptSoon = () => {
+    queueMicrotask(() => {
+      try {
+        promptInput?.focus()
+      } catch {}
+    })
+  }
 
   const applyPrompt = (next: string) => {
     setPrompt(next)
-    if (promptEditor && promptEditor.plainText !== next) {
-      promptEditor.replaceText(next)
+    if (promptInput && promptInput.value !== next) {
+      promptInput.value = next
     }
-    promptEditor?.focus()
+    focusPromptSoon()
   }
 
   const appendTurn = (role: Turn["role"], title: string, body: string) => {
@@ -111,12 +112,8 @@ function ForgeApp(props: { renderer: CliRenderer }) {
     setMeta("statusSummary", await runStatus())
   }
 
-  const syncPromptFromEditor = () => {
-    setPrompt(promptEditor?.plainText ?? "")
-  }
-
   const runShell = async () => {
-    const raw = (promptEditor?.plainText ?? prompt()).trim()
+    const raw = (promptInput?.value ?? prompt()).trim()
     if (!raw) return
 
     appendTurn("user", "You", raw)
@@ -199,35 +196,29 @@ function ForgeApp(props: { renderer: CliRenderer }) {
           break
         case "checkin":
           if (!parsed.body.trim()) {
-            applyPrompt(commandTemplates.checkin)
-            appendTurn("info", "Template loaded", "Loaded a /checkin starter into the composer.")
-            return
+            output = `Usage:\n${commandTemplates.checkin}`
+          } else {
+            output = await runCheckinFromNote(parsed.body)
           }
-          output = await runCheckinFromNote(parsed.body)
           break
         case "workout":
           if (!parsed.body.trim()) {
-            applyPrompt(commandTemplates.workout)
-            appendTurn("info", "Template loaded", "Loaded a /workout starter into the composer.")
-            return
+            output = `Usage:\n${commandTemplates.workout}`
+          } else {
+            output = await runWorkoutFromNote(parsed.body)
           }
-          output = await runWorkoutFromNote(parsed.body)
           break
         case "nutrition":
           if (!parsed.body.trim()) {
-            applyPrompt(commandTemplates.nutrition)
-            appendTurn("info", "Template loaded", "Loaded a /nutrition template into the composer.")
-            return
+            output = `Usage:\n${commandTemplates.nutrition}`
+          } else {
+            output = await runNutritionLog(parseNutritionDraft(parsed.body))
           }
-          output = await runNutritionLog(parseNutritionDraft(parsed.body))
           break
         case "init":
           if (!parsed.body.trim()) {
-            applyPrompt(commandTemplates.init)
-            appendTurn("info", "Template loaded", "Loaded a /init template into the composer.")
-            return
-          }
-          {
+            output = `Usage:\n${commandTemplates.init}`
+          } else {
             const parsedInit = parseInitDraft(parsed.body)
             output = await runInitialize(parsedInit.values, parsedInit.force)
           }
@@ -255,13 +246,13 @@ function ForgeApp(props: { renderer: CliRenderer }) {
       appendTurn("error", "Forge error", error instanceof Error ? error.message : String(error))
     } finally {
       setMeta("running", false)
-      promptEditor?.focus()
+      focusPromptSoon()
     }
   }
 
   onMount(() => {
     void refreshMeta()
-    promptEditor?.focus()
+    focusPromptSoon()
   })
 
   useBindings(() => ({
@@ -270,38 +261,70 @@ function ForgeApp(props: { renderer: CliRenderer }) {
       { key: "ctrl+q", cmd: () => props.renderer.destroy() },
       { key: "ctrl+enter", cmd: () => void runShell() },
       { key: "ctrl+l", cmd: () => applyPrompt("") },
-      {
-        key: "ctrl+k",
-        cmd: () => {
-          setTurns([
-            {
-              id: crypto.randomUUID(),
-              role: "info",
-              title: "Transcript cleared",
-              body: "Type /help for commands, or just ask a question.",
-              timestamp: nowLabel(),
-            },
-          ])
-        },
-      },
+      { key: "ctrl+k", cmd: () => setTurns([]) },
       {
         key: "ctrl+p",
         cmd: () => {
-          if (!(promptEditor?.plainText ?? prompt()).trim()) applyPrompt("/")
-          else promptEditor?.focus()
+          if (!(promptInput?.value ?? prompt()).trim()) applyPrompt("/")
+          else promptInput?.focus()
         },
       },
     ],
   }))
 
+  const renderComposer = (compact = false) => (
+    <box
+      height={compact ? 5 : 6}
+      width={compact ? 72 : "100%"}
+      border
+      borderStyle="single"
+      paddingX={1}
+      paddingTop={1}
+      marginTop={compact ? 0 : 1}
+    >
+      <box flexDirection="column" width="100%">
+        <text fg="gray">
+          {meta.running ? "Running..." : "Ready"} · Enter send · ctrl+p slash commands · ctrl+l clear · ctrl+q quit
+        </text>
+        <input
+          ref={(editor) => {
+            promptInput = editor
+          }}
+          width="100%"
+          value={prompt()}
+          focused
+          placeholder="/status, /today, /checkin, /workout, /nutrition, or ask anything"
+          onInput={(value) => setPrompt(value)}
+          onSubmit={() => {
+            void runShell()
+          }}
+        />
+        <text fg="gray">Build · Forge Bun shell · {prefs.askFullContext ? "full context" : "brief context"}</text>
+      </box>
+    </box>
+  )
+
   return (
     <box width="100%" height="100%" flexDirection="row" backgroundColor="black">
       <box flexGrow={1} flexDirection="column" paddingX={1} paddingY={1}>
-        <scrollbox flexGrow={1} stickyScroll stickyStart="bottom" paddingRight={1}>
-          <Show
-            when={transcriptCount() > 0}
-            fallback={<text fg="gray">Type /help to see commands.</text>}
-          >
+        <Show
+          when={!showEmptyState()}
+          fallback={
+            <box flexGrow={1} justifyContent="center" alignItems="center">
+              <box flexDirection="column" alignItems="center" width="100%">
+                <ascii_font text="forge" font="block" color={["#7a7a7a", "#d8d8d8"]} />
+                <box height={1} />
+                {renderComposer(true)}
+                <box height={1} />
+                <text fg="gray">tab agents   ctrl+p commands</text>
+                <box height={2} />
+                <text fg="yellow">Tip</text>
+                <text fg="gray">Start with /help, /status, /today, or just ask a question.</text>
+              </box>
+            </box>
+          }
+        >
+          <scrollbox flexGrow={1} stickyScroll stickyStart="bottom" paddingRight={1}>
             <For each={turns()}>
               {(turn) => (
                 <box flexDirection="column" marginBottom={1}>
@@ -314,35 +337,17 @@ function ForgeApp(props: { renderer: CliRenderer }) {
                 </box>
               )}
             </For>
-          </Show>
-        </scrollbox>
-
-        <box height={6} border borderStyle="single" paddingX={1} paddingTop={1} marginTop={1}>
-          <box flexDirection="column" width="100%">
-            <text fg="gray">
-              {meta.running ? "Running..." : "Ready"} · Type /help for commands · ctrl+enter send · ctrl+l clear · ctrl+q quit
-            </text>
-            <textarea
-              ref={(editor) => {
-                promptEditor = editor
-              }}
-              width="100%"
-              height={3}
-              initialValue=""
-              focused
-              placeholder="/status, /checkin, /today, /workout, /nutrition, /review, /plan, /file, or ask anything"
-              onContentChange={syncPromptFromEditor}
-            />
-          </box>
-        </box>
+          </scrollbox>
+          {renderComposer(false)}
+        </Show>
 
         <box height={1} justifyContent="space-between" paddingX={1}>
-          <text fg="gray">Forge · Bun/OpenTUI shell · /help</text>
+          <text fg="gray">{shortenPath(process.cwd())}</text>
           <text fg="gray">{transcriptCount()} entries · ask context {prefs.askFullContext ? "full" : "brief"}</text>
         </box>
       </box>
 
-      <box width={33} border borderStyle="single" padding={1} flexDirection="column">
+      <box width={40} border borderStyle="single" padding={1} flexDirection="column">
         <text fg="white">New session - {sessionStartedAt}</text>
         <text fg="gray">{meta.initialized ? "initialized" : "not initialized"}</text>
         <box height={1} />
@@ -362,6 +367,8 @@ function ForgeApp(props: { renderer: CliRenderer }) {
             {meta.previewBody}
           </text>
         </scrollbox>
+        <box height={1} />
+        <text fg="gray">Forge 0.2.0</text>
       </box>
     </box>
   )
