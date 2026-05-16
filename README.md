@@ -1,155 +1,145 @@
-# Forge — AI Fitness Trainer Harness
+# Forge - AI Fitness Trainer Harness
 
 > Every day I tell it what is true. It updates what I should do next.
 
-A local-first coaching OS built with Python + Typer + Textual + Pydantic + Rich.
+Forge is now a local-first coaching OS built around the **opencode-style stack**:
+
+- **Bun** runtime
+- **TypeScript**
+- **OpenTUI**
+- **SolidJS**
+
+The older Python/Textual implementation is still in the repo as a temporary compatibility layer, but the **primary runtime is the Bun/OpenTUI app**.
 
 ## Setup
 
 ```bash
-# Clone / navigate to the forge directory
 cd path/to/forge
 
-# Create and activate a virtual env
-python3 -m venv .venv
-source .venv/bin/activate
+bun install
 
-# Install globally as a CLI
-python3 -m pip install --user .
+# optional: expose the bin globally
+bun link
 
-# Configure your OpenAI API key
+# configure your model credentials
 cp .env.example .env
-# Edit .env and set OPENAI_API_KEY
+# edit .env and set OPENAI_API_KEY
+```
 
-# Launch the full-screen TUI
+Run the app:
+
+```bash
 forge
+```
+
+Or without linking:
+
+```bash
+bun run src/index.ts
 ```
 
 ## Full-screen TUI
 
-`forge` now opens a full-screen Textual interface by default.
+Running `forge` with no arguments opens the full-screen OpenTUI interface.
 
-- **Sidebar navigation:** Dashboard, Setup, Check-in, Today, Workout, Nutrition, Review, Ask, Exercises, Doctor, Plan, Files
-- **Keyboard shortcuts:** `d s c t w n r a e o p f q`
-- **Default storage:** `~/.forge`
-- **Same command surface preserved:** every legacy subcommand still works
+- **Left sidebar:** overview, init, check-in, today, workout, nutrition, ask, review, status, doctor, plan, exercises, files
+- **Main session pane:** streaming command/workflow output
+- **Composer pane:** mode-specific draft editor or command input
+- **Context pane:** status snapshot plus help/file preview
 
-If you prefer explicit launch:
+Core keys:
 
-```bash
-forge tui
-```
+- `ctrl+enter` run current workflow
+- `alt+j` / `alt+k` move between screens
+- `ctrl+l` reset the current draft
+- `ctrl+q` quit
+- `ctrl+o/i/c/t/w/n/a/r/s/d/p/e/f` jump directly to a screen
 
-If you want one-off scripted flows, all command-style entry points still exist:
+## CLI Surface
+
+The scripting surface is still preserved:
 
 ```bash
 forge init
 forge checkin
 forge today
 forge log workout --paste "bench 3x8 @ 80, row 3x10 @ 60"
+forge log nutrition
 forge review week
+forge plan next-week
+forge status
+forge doctor
+forge ask "Why is my bench stalling?"
+forge exercises search squat
+forge edit plan
 ```
 
-## Daily Workflow (< 2 minutes)
+## Local-first Data Model
 
-```bash
-forge checkin          # 30–90 second daily check-in → readiness score
-forge today            # Get today's adapted workout (green/yellow/red)
-forge log workout      # Log what you did (interactive or --paste free text)
-forge status           # Quick snapshot: readiness, weight trend, weekly completion
-```
+All data lives in `~/.forge` by default:
 
-## Weekly
-
-```bash
-forge review week      # Full weekly review + plan update
-forge plan next-week   # Preview next week's schedule
-```
-
-## Utilities
-
-```bash
-forge log nutrition    # Log nutrition macros
-forge ask "Why is my bench stalling?"  # Ask the AI coach anything
-forge exercises search [query]         # Browse the exercise library
-forge exercises search --muscle quads  # Filter by muscle group
-forge edit profile     # Edit your profile in $EDITOR
-forge edit plan        # Edit current training plan
-forge doctor           # Validate data and setup integrity
-forge --help           # All commands
-```
-
-## Commands Reference
-
-| Command | Description |
-|---------|-------------|
-| `forge init` | First-time setup wizard |
-| `forge checkin` | Daily check-in + readiness scoring |
-| `forge today` | AI-adapted workout for today |
-| `forge log workout` | Log a workout session |
-| `forge log nutrition` | Log nutrition macros |
-| `forge review week` | Weekly review + plan update |
-| `forge plan next-week` | Generate next week's schedule |
-| `forge status` | Concise state snapshot |
-| `forge doctor` | Validate setup and data |
-| `forge ask "..."` | Free-form AI coach question |
-| `forge edit <target>` | Edit profile/goals/plan/rules/notes |
-| `forge exercises search` | Browse exercise library |
-| `forge tui` | Explicitly launch the full-screen TUI |
-
-## Data
-
-All data lives locally in `~/.forge` by default — human-readable, diffable, backuppable:
-
-```
-memory/         profile.md, goals.md, current-plan.md, coach-rules.md
+```text
+memory/         profile.md, goals.md, current-plan.md, coach-rules.md, coach-notes.md
 state/          today.json, readiness.json, trends.json
-logs/daily/     YYYY-MM-DD.md  (daily check-ins)
-logs/workouts/  YYYY-MM-DD.md  (workout logs)
-logs/nutrition/ YYYY-MM-DD.md  (nutrition logs)
-data/           workouts.jsonl, bodyweight.jsonl, exercise-history.json
-reviews/        YYYY-WW.md     (weekly reviews)
-prompts/        system.md, daily-checkin.md, today.md, weekly-review.md
+logs/daily/     YYYY-MM-DD.md
+logs/workouts/  YYYY-MM-DD.md
+logs/nutrition/ YYYY-MM-DD.md
+data/           settings.json, workouts.jsonl, bodyweight.jsonl, exercise-history.json
+reviews/        YYYY-WW.md
+prompts/        prompt overrides
 ```
 
-## Running Tests
+The Bun rewrite intentionally keeps the same human-readable storage model so existing data and workflows stay compatible.
+
+## Development
+
+Primary Bun workflow:
 
 ```bash
-pip install pytest
-pytest tests/
+bun run typecheck
+bun test
+bun run build
+```
+
+Legacy Python regression suite:
+
+```bash
+python3 -m pip install .
+python3 -m pytest -q
 ```
 
 ## Architecture
 
+Primary Bun runtime:
+
+```text
+bin/forge            Bun entrypoint
+src/index.ts         yargs CLI + default TUI launch
+src/tui/app.tsx      OpenTUI + Solid full-screen interface
+src/lib/storage.ts   local file model and context building
+src/lib/readiness.ts readiness scoring engine
+src/lib/progression.ts
+src/lib/trends.ts
+src/lib/ai.ts        OpenAI-compatible client and prompt loading
+src/lib/workflows.ts shared app workflows used by CLI and TUI
+tests/runtime.test.ts
 ```
-forge/
-  cli.py          — Typer app, command routing
-  models.py       — Pydantic data models
-  storage.py      — File I/O, path helpers, context builder
-  readiness.py    — Rule-based readiness scoring engine
-  progression.py  — Double-progression tracking
-  trends.py       — Body weight EMA + stall detection
-  ai.py           — OpenAI-compatible client + prompt loader
-  tui_bridge.py   — TUI bridge into existing CLI workflows
-  tui/            — Full-screen Textual application
-  prompts/        — Built-in prompt files (overridable in project root)
-  commands/       — One module per command
-```
+
+Legacy Python sources remain under `forge/` for transition safety.
 
 ## Configuration
 
-`.env` variables:
-- `OPENAI_API_KEY` — required
-- `OPENAI_BASE_URL` — optional (default: `https://api.openai.com/v1`)
-- `OPENAI_MODEL` — optional (default: `gpt-4o`)
-- `FORGE_DIR` — optional (default: `~/.forge`)
+Environment variables:
 
-For DeepSeek V4 Flash:
+- `OPENAI_API_KEY` - required
+- `OPENAI_BASE_URL` - optional, defaults to `https://api.openai.com/v1`
+- `OPENAI_MODEL` - optional, defaults to `gpt-4o`
+- `FORGE_DIR` - optional, defaults to `~/.forge`
+
+DeepSeek-compatible example:
 
 ```env
 OPENAI_API_KEY=your_deepseek_key
 OPENAI_BASE_URL=https://api.deepseek.com
 OPENAI_MODEL=deepseek-v4-flash
 ```
-
-Forge disables DeepSeek thinking mode for everyday AI calls and enables it for heavier weekly review and next-week planning calls.
