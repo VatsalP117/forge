@@ -69,7 +69,7 @@ Be specific. Reference the current plan's day templates."""
     console.print("[dim]Generating next week's plan…[/dim]")
 
     try:
-        schedule = chat(system=system, user=user, max_tokens=1024, temperature=0.3)
+        schedule = chat(system=system, user=user, max_tokens=1024, temperature=0.3, thinking=True)
         console.print(Panel(schedule, title="Next Week Schedule", border_style="blue"))
     except Exception as e:
         console.print(f"[red]Failed: {e}[/red]")

@@ -115,3 +115,13 @@ forge/
 - `OPENAI_BASE_URL` — optional (default: `https://api.openai.com/v1`)
 - `OPENAI_MODEL` — optional (default: `gpt-4o`)
 - `FORGE_DIR` — optional (default: current directory)
+
+For DeepSeek V4 Flash:
+
+```env
+OPENAI_API_KEY=your_deepseek_key
+OPENAI_BASE_URL=https://api.deepseek.com
+OPENAI_MODEL=deepseek-v4-flash
+```
+
+Forge disables DeepSeek thinking mode for everyday AI calls and enables it for heavier weekly review and next-week planning calls.

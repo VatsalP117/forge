@@ -16,12 +16,20 @@ def get_client():
 
     return OpenAI(
         api_key=os.environ.get("OPENAI_API_KEY", ""),
-        base_url=os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+        base_url=get_base_url(),
     )
+
+
+def get_base_url() -> str:
+    return os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
 
 
 def get_model() -> str:
     return os.environ.get("OPENAI_MODEL", "gpt-4o")
+
+
+def is_deepseek() -> bool:
+    return "deepseek.com" in get_base_url().lower()
 
 
 def load_prompt(name: str) -> str:
@@ -45,16 +53,29 @@ def chat(
     model: str | None = None,
     temperature: float = 0.4,
     max_tokens: int = 2048,
+    thinking: bool = False,
 ) -> str:
     """Send a chat completion request and return the response text."""
     client = get_client()
-    response = client.chat.completions.create(
-        model=model or get_model(),
-        messages=[
+    request = {
+        "model": model or get_model(),
+        "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
-        temperature=temperature,
-        max_tokens=max_tokens,
-    )
+        "max_tokens": max_tokens,
+    }
+
+    if is_deepseek():
+        request["extra_body"] = {
+            "thinking": {"type": "enabled" if thinking else "disabled"},
+        }
+        if thinking:
+            request["reasoning_effort"] = "high"
+        else:
+            request["temperature"] = temperature
+    else:
+        request["temperature"] = temperature
+
+    response = client.chat.completions.create(**request)
     return response.choices[0].message.content or ""

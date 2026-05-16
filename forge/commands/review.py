@@ -72,7 +72,7 @@ Produce the full weekly review following the format in your instructions."""
     console.print("[dim]Generating review…[/dim]")
 
     try:
-        review_text = chat(system=system, user=user, max_tokens=2048, temperature=0.3)
+        review_text = chat(system=system, user=user, max_tokens=2048, temperature=0.3, thinking=True)
     except Exception as e:
         console.print(f"[red]Failed to generate review: {e}[/red]")
         raise typer.Exit(1)
@@ -120,7 +120,7 @@ Current plan:
 {current_plan}"""
 
     try:
-        updated_plan = chat(system=system, user=user, max_tokens=2048, temperature=0.3)
+        updated_plan = chat(system=system, user=user, max_tokens=2048, temperature=0.3, thinking=True)
         # Prepend a change log entry
         change_log = f"\n\n---\n\n*Updated after weekly review {today.strftime('%Y-W%V')} on {today.isoformat()}*\n\n"
         write_md(current_plan_path(), updated_plan + change_log)
