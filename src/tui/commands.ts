@@ -219,3 +219,19 @@ export function slashCommandsHelp(askFullContext: boolean): string {
     "No slash command? Forge treats plain text as /ask.",
   ].join("\n")
 }
+
+export function compactCommandsPreview(askFullContext: boolean): string {
+  return [
+    "/status",
+    "/today",
+    "/checkin",
+    "/workout",
+    "/nutrition",
+    "/review",
+    "/plan",
+    "/doctor",
+    "/file plan",
+    `/context ${askFullContext ? "full" : "brief"}`,
+    "/help for full command docs",
+  ].join("\n")
+}

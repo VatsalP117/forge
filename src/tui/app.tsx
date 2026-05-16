@@ -23,6 +23,7 @@ import {
   runWorkoutFromNote,
 } from "../lib/workflows.ts"
 import {
+  compactCommandsPreview,
   commandTemplates,
   normalizeFileTarget,
   parseInitDraft,
@@ -43,6 +44,15 @@ function nowLabel(): string {
   return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
 }
 
+function sessionLabel(): string {
+  return new Date().toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
+
 function shortenPath(value: string): string {
   const home = process.env.HOME
   return home && value.startsWith(home) ? value.replace(home, "~") : value
@@ -54,6 +64,49 @@ function looksLikeEnabled(value: string): boolean {
 
 function looksLikeDisabled(value: string): boolean {
   return /\b(brief|off|false|0|no|preview|dry)\b/i.test(value)
+}
+
+function turnHeader(role: Turn["role"]): string {
+  switch (role) {
+    case "user":
+      return "You"
+    case "assistant":
+      return "Forge"
+    case "error":
+      return "Error"
+    case "info":
+      return "Info"
+  }
+}
+
+function turnBorder(role: Turn["role"]): string {
+  switch (role) {
+    case "user":
+      return "#4f8cff"
+    case "assistant":
+      return "#3f3f46"
+    case "error":
+      return "#ef4444"
+    case "info":
+      return "#f59e0b"
+  }
+}
+
+function turnMeta(turn: Turn): string {
+  if ((turn.role === "user" || turn.role === "assistant") && turn.title === turnHeader(turn.role)) {
+    return `${turnHeader(turn.role)} · ${turn.timestamp}`
+  }
+  return `${turnHeader(turn.role)} · ${turn.title} · ${turn.timestamp}`
+}
+
+function sessionSummary(startedAt: string, initialized: boolean, forgePath: string, cwd: string, lastCommand: string): string {
+  return [
+    `Started ${startedAt}`,
+    initialized ? "initialized" : "not initialized",
+    `Forge dir: ${forgePath}`,
+    `CWD: ${cwd}`,
+    `Last command: ${lastCommand}`,
+  ].join("\n")
 }
 
 export function ForgeApp(props: { renderer: CliRenderer }) {
@@ -68,12 +121,12 @@ export function ForgeApp(props: { renderer: CliRenderer }) {
     initialized: false,
     running: false,
     statusSummary: "Loading...",
-    previewTitle: "Commands",
-    previewBody: slashCommandsHelp(false),
+    previewTitle: "Quick commands",
+    previewBody: compactCommandsPreview(false),
     lastCommand: "ask",
   })
 
-  const sessionStartedAt = new Date().toISOString()
+  const sessionStartedAt = sessionLabel()
   const transcriptCount = createMemo(() => turns().length)
   const showEmptyState = createMemo(() => transcriptCount() === 0)
 
@@ -150,8 +203,8 @@ export function ForgeApp(props: { renderer: CliRenderer }) {
 
       if (parsed.command === "help") {
         const help = slashCommandsHelp(prefs.askFullContext)
-        setMeta("previewTitle", "Commands")
-        setMeta("previewBody", help)
+        setMeta("previewTitle", "Quick commands")
+        setMeta("previewBody", compactCommandsPreview(prefs.askFullContext))
         appendTurn("assistant", "Slash commands", help)
         applyPrompt("")
         return
@@ -162,8 +215,8 @@ export function ForgeApp(props: { renderer: CliRenderer }) {
         if (looksLikeEnabled(body)) setPrefs("askFullContext", true)
         else if (looksLikeDisabled(body)) setPrefs("askFullContext", false)
         const message = `Ask context is now ${prefs.askFullContext ? "FULL" : "BRIEF"}.`
-        setMeta("previewTitle", "Commands")
-        setMeta("previewBody", slashCommandsHelp(prefs.askFullContext))
+        setMeta("previewTitle", "Quick commands")
+        setMeta("previewBody", compactCommandsPreview(prefs.askFullContext))
         appendTurn("assistant", "Context", message)
         applyPrompt("")
         return
@@ -274,18 +327,22 @@ export function ForgeApp(props: { renderer: CliRenderer }) {
 
   const renderComposer = (compact = false) => (
     <box
-      height={compact ? 5 : 6}
+      height={compact ? 4 : 5}
       width={compact ? 72 : "100%"}
-      border
+      backgroundColor="#151515"
+      border={["left"]}
       borderStyle="single"
-      paddingX={1}
-      paddingTop={1}
+      borderColor="#4f8cff"
+      paddingX={2}
+      paddingTop={compact ? 1 : 0}
       marginTop={compact ? 0 : 1}
     >
       <box flexDirection="column" width="100%">
-        <text fg="gray">
-          {meta.running ? "Running..." : "Ready"} · Enter send · ctrl+p slash commands · ctrl+l clear · ctrl+q quit
-        </text>
+        <Show when={!compact}>
+          <text fg="gray">
+            {meta.running ? "Running..." : "Ready"} · Enter send · ctrl+p commands · ctrl+l clear · ctrl+q quit
+          </text>
+        </Show>
         <input
           ref={(editor) => {
             promptInput = editor
@@ -293,7 +350,7 @@ export function ForgeApp(props: { renderer: CliRenderer }) {
           width="100%"
           value={prompt()}
           focused
-          placeholder="/status, /today, /checkin, /workout, /nutrition, or ask anything"
+          placeholder={compact ? 'Ask anything... "Fix broken tests"' : "/status, /today, /checkin, /workout, /nutrition, or ask anything"}
           onInput={(value) => setPrompt(value)}
           onSubmit={() => {
             void runShell()
@@ -304,71 +361,105 @@ export function ForgeApp(props: { renderer: CliRenderer }) {
     </box>
   )
 
-  return (
-    <box width="100%" height="100%" flexDirection="row" backgroundColor="black">
-      <box flexGrow={1} flexDirection="column" paddingX={1} paddingY={1}>
-        <Show
-          when={!showEmptyState()}
-          fallback={
-            <box flexGrow={1} justifyContent="center" alignItems="center">
-              <box flexDirection="column" alignItems="center" width="100%">
-                <ascii_font text="forge" font="block" color={["#7a7a7a", "#d8d8d8"]} />
-                <box height={1} />
-                {renderComposer(true)}
-                <box height={1} />
-                <text fg="gray">tab agents   ctrl+p commands</text>
-                <box height={2} />
-                <text fg="yellow">Tip</text>
-                <text fg="gray">Start with /help, /status, /today, or just ask a question.</text>
-              </box>
-            </box>
-          }
-        >
-          <scrollbox flexGrow={1} stickyScroll stickyStart="bottom" paddingRight={1}>
-            <For each={turns()}>
-              {(turn) => (
-                <box flexDirection="column" marginBottom={1}>
-                  <text fg={turn.role === "user" ? "brightBlue" : turn.role === "assistant" ? "white" : turn.role === "error" ? "red" : "yellow"}>
-                    {turn.role === "user" ? ">" : turn.role === "assistant" ? "Forge" : turn.role === "error" ? "Error" : "Info"} · {turn.title} · {turn.timestamp}
-                  </text>
-                  <text wrapMode="word" fg={turn.role === "info" ? "gray" : "white"}>
-                    {turn.body}
-                  </text>
-                </box>
-              )}
-            </For>
-          </scrollbox>
-          {renderComposer(false)}
-        </Show>
+  const renderTurn = (turn: Turn) => (
+    <box
+      flexDirection="column"
+      marginBottom={1}
+      backgroundColor="#101010"
+      border={["left"]}
+      borderStyle="single"
+      borderColor={turnBorder(turn.role)}
+      paddingLeft={1}
+      paddingRight={1}
+      paddingTop={1}
+      paddingBottom={1}
+    >
+      <text fg={turn.role === "assistant" ? "white" : turn.role === "user" ? "#7fb0ff" : turn.role === "error" ? "#ff8b8b" : "#f6c46d"}>
+        {turnMeta(turn)}
+      </text>
+      <box height={1} />
+      <text wrapMode="word" fg={turn.role === "info" ? "#a1a1aa" : "#f5f5f5"}>
+        {turn.body}
+      </text>
+    </box>
+  )
 
-        <box height={1} justifyContent="space-between" paddingX={1}>
-          <text fg="gray">{shortenPath(process.cwd())}</text>
-          <text fg="gray">{transcriptCount()} entries · ask context {prefs.askFullContext ? "full" : "brief"}</text>
-        </box>
+  const renderRightRail = () => (
+    <box width={46} backgroundColor="#111111" border={["left"]} borderStyle="single" borderColor="#27272a" padding={2} flexDirection="column">
+      <box flexDirection="column" backgroundColor="#0b0b0c" padding={1} marginBottom={1}>
+        <text fg="white">Session</text>
+        <box height={1} />
+        <text fg="#a1a1aa" wrapMode="word">
+          {sessionSummary(sessionStartedAt, meta.initialized, shortenPath(forgeDir()), shortenPath(process.cwd()), meta.lastCommand)}
+        </text>
       </box>
 
-      <box width={40} border borderStyle="single" padding={1} flexDirection="column">
-        <text fg="white">New session - {sessionStartedAt}</text>
-        <text fg="gray">{meta.initialized ? "initialized" : "not initialized"}</text>
-        <box height={1} />
-        <text fg="white">Context</text>
-        <text fg="gray">Forge dir: {shortenPath(forgeDir())}</text>
-        <text fg="gray">CWD: {shortenPath(process.cwd())}</text>
-        <text fg="gray">Last command: {meta.lastCommand}</text>
-        <box height={1} />
+      <box flexDirection="column" backgroundColor="#0b0b0c" padding={1} marginBottom={1}>
         <text fg="white">Status</text>
-        <text wrapMode="word" fg="gray">
+        <box height={1} />
+        <text wrapMode="word" fg="#a1a1aa">
           {meta.statusSummary}
         </text>
-        <box height={1} />
+      </box>
+
+      <box flexDirection="column" backgroundColor="#0b0b0c" padding={1} flexGrow={1}>
         <text fg="white">{meta.previewTitle}</text>
+        <box height={1} />
         <scrollbox flexGrow={1} stickyScroll stickyStart="top">
-          <text wrapMode="word" fg="gray">
+          <text wrapMode="word" fg="#a1a1aa">
             {meta.previewBody}
           </text>
         </scrollbox>
-        <box height={1} />
-        <text fg="gray">Forge 0.2.0</text>
+      </box>
+    </box>
+  )
+
+  return (
+    <box width="100%" height="100%" flexDirection="column" backgroundColor="black">
+      <Show
+        when={!showEmptyState()}
+        fallback={
+          <box flexGrow={1} justifyContent="center" alignItems="center" paddingX={2}>
+            <box flexDirection="column" alignItems="center" width="100%">
+              <ascii_font text="forge" font="block" color={["#727272", "#ececec"]} />
+              <box height={1} />
+              {renderComposer(true)}
+              <box height={1} />
+              <box width={72} justifyContent="space-between">
+                <text fg="#a1a1aa">tab agents</text>
+                <text fg="#a1a1aa">ctrl+p commands</text>
+              </box>
+              <box height={2} />
+              <box flexDirection="row">
+                <text fg="#f6c46d">● Tip </text>
+                <text fg="#d4d4d8">Start with /help, /status, /today, or just ask a question.</text>
+              </box>
+            </box>
+          </box>
+        }
+      >
+        <box flexGrow={1} flexDirection="row">
+          <box flexGrow={1} justifyContent="center">
+            <box width="100%" maxWidth={110} flexDirection="column" paddingX={2} paddingTop={1} paddingBottom={1}>
+              <scrollbox flexGrow={1} stickyScroll stickyStart="bottom" paddingRight={1}>
+                <For each={turns()}>{renderTurn}</For>
+              </scrollbox>
+              {renderComposer(false)}
+            </box>
+          </box>
+          {renderRightRail()}
+        </box>
+      </Show>
+
+      <box height={1} width="100%" paddingX={2} flexDirection="row">
+        <box flexGrow={1}>
+          <text fg="#71717a" truncate>
+            {shortenPath(process.cwd())}
+          </text>
+        </box>
+        <box width={12} justifyContent="flex-end">
+          <text fg="#71717a">Forge 0.2.0</text>
+        </box>
       </box>
     </box>
   )
