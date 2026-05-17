@@ -7,6 +7,7 @@ import { PromptSession } from "./lib/prompt.ts"
 import { coachingStyles, goals, nutritionModes, trainingLevels, type CheckIn, type NutritionLog } from "./lib/types.ts"
 import { runAsk, runCheckin, runCheckinFromNote, runDoctor, runExercisesSearch, runInitialize, runNutritionLog, runPlanNextWeek, runReviewWeek, runStatus, runWorkoutFromNote, generateTodayPlan } from "./lib/workflows.ts"
 import { coachNotesPath, coachRulesPath, currentPlanPath, goalsPath, profilePath } from "./lib/storage.ts"
+import { generateBashCompletion, generateFishCompletion, generateZshCompletion, installCompletions } from "./lib/completions.ts"
 
 export async function launchTui(): Promise<void> {
   const { runTui } = await import("./tui/app.tsx")
@@ -280,6 +281,34 @@ export function buildCli(argv = hideBin(process.argv)) {
           .option("muscle", { type: "string", default: "" }),
       async (argv: { query?: string; category?: string; muscle?: string }) => {
         console.log(await runExercisesSearch(String(argv.query ?? ""), String(argv.category ?? ""), String(argv.muscle ?? "")))
+      },
+    )
+    .command<{ shell: string }>(
+      "completion <shell>",
+      "Generate shell completion script (bash, zsh, or fish)",
+      (cmd) => cmd.positional("shell", { type: "string", choices: ["bash", "zsh", "fish"] as const }),
+      async (argv: { shell: string }) => {
+        switch (argv.shell) {
+          case "bash":
+            console.log(generateBashCompletion())
+            break
+          case "zsh":
+            console.log(generateZshCompletion())
+            break
+          case "fish":
+            console.log(generateFishCompletion())
+            break
+          default:
+            throw new Error(`Unknown shell: ${argv.shell}. Choose from: bash, zsh, fish`)
+        }
+      },
+    )
+    .command<{ shell?: string }>(
+      "install-completions",
+      "Install shell completions for your current shell (bash, zsh, or fish)",
+      (cmd) => cmd.option("shell", { type: "string", choices: ["bash", "zsh", "fish"] as const, description: "Target shell (auto-detected if omitted)" }),
+      async (argv: { shell?: string }) => {
+        console.log(await installCompletions(argv.shell))
       },
     )
     .strict()

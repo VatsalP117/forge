@@ -7,6 +7,7 @@ import { buildCli } from "../src/index.ts"
 import { dailyLogPath, nutritionLogPath, readinessPath, todayStatePath, readJson, readMarkdown } from "../src/lib/storage.ts"
 import type { CheckIn } from "../src/lib/types.ts"
 import { runCheckin, runExercisesSearch, runInitialize, runNutritionLog, runStatus } from "../src/lib/workflows.ts"
+import { generateBashCompletion, generateFishCompletion, generateZshCompletion } from "../src/lib/completions.ts"
 
 const originalEnv = {
   FORGE_DIR: process.env.FORGE_DIR,
@@ -187,5 +188,61 @@ describe("Bun runtime workflows", () => {
     }
 
     expect(output.join("\n")).toContain("Forge not initialized. Run forge init.")
+  })
+
+  test("completion scripts are generated for all supported shells", () => {
+    const bash = generateBashCompletion()
+    expect(bash).toContain("_forge_completions")
+    expect(bash).toContain("complete -F _forge_completions forge")
+
+    const zsh = generateZshCompletion()
+    expect(zsh).toContain("#compdef forge")
+    expect(zsh).toContain("_forge_commands")
+
+    const fish = generateFishCompletion()
+    expect(fish).toContain("complete -c forge -f")
+    expect(fish).toContain("init")
+  })
+
+  test("CLI completion command prints bash script", async () => {
+    const output: string[] = []
+    const originalLog = console.log
+    console.log = (...args: unknown[]) => {
+      output.push(args.map(String).join(" "))
+    }
+
+    try {
+      await buildCli(["completion", "bash"]).parse()
+    } finally {
+      console.log = originalLog
+    }
+
+    expect(output.join("\n")).toContain("_forge_completions")
+    expect(output.join("\n")).toContain("complete -F _forge_completions forge")
+  })
+
+  test("CLI completion command is sourceable when invoked through bun run", async () => {
+    const proc = Bun.spawn(
+      ["bun", "run", "src/index.ts", "completion", "bash"],
+      {
+        cwd: path.join(import.meta.dir, ".."),
+        stdout: "pipe",
+        stderr: "pipe",
+        env: {
+          ...process.env,
+          FORGE_DIR: sandboxDir,
+        },
+      },
+    )
+
+    const stdout = await new Response(proc.stdout).text()
+    const stderr = await new Response(proc.stderr).text()
+    const exitCode = await proc.exited
+
+    expect(exitCode).toBe(0)
+    expect(stderr).toBe("")
+    expect(stdout.startsWith("#!/usr/bin/env bash")).toBe(true)
+    expect(stdout).toContain("complete -F _forge_completions forge")
+    expect(stdout).not.toContain("injected env")
   })
 })

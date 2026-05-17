@@ -6,14 +6,22 @@ import OpenAI from "openai"
 
 import { bundledPromptPath, defaultForgeDir, promptOverridePath } from "./storage.ts"
 
-dotenv.config()
-dotenv.config({ path: `${defaultForgeDir()}/.env`, override: false })
+let envLoaded = false
+
+function ensureEnvLoaded(): void {
+  if (envLoaded) return
+  dotenv.config({ quiet: true })
+  dotenv.config({ path: `${defaultForgeDir()}/.env`, override: false, quiet: true })
+  envLoaded = true
+}
 
 export function getBaseUrl(): string {
+  ensureEnvLoaded()
   return process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1"
 }
 
 export function getModel(): string {
+  ensureEnvLoaded()
   return process.env.OPENAI_MODEL ?? "gpt-4o"
 }
 
@@ -22,6 +30,7 @@ export function isDeepSeek(): boolean {
 }
 
 export function getClient(): OpenAI {
+  ensureEnvLoaded()
   return new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
     baseURL: getBaseUrl(),

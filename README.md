@@ -106,6 +106,7 @@ logs/daily/     YYYY-MM-DD.md
 logs/workouts/  YYYY-MM-DD.md
 logs/nutrition/ YYYY-MM-DD.md
 data/           settings.json, workouts.jsonl, bodyweight.jsonl, exercise-history.json
+                patch-journal.jsonl, memory-history.jsonl, outcomes.jsonl, runtime-events.jsonl
 reviews/        YYYY-WW.md
 prompts/        prompt overrides
 ```
@@ -134,16 +135,19 @@ python3 -m pytest -q
 Primary Bun runtime:
 
 ```text
-bin/forge            Bun entrypoint
-src/index.ts         yargs CLI + default TUI launch
-src/tui/app.tsx      OpenTUI + Solid full-screen interface
-src/lib/storage.ts   local file model and context building
-src/lib/readiness.ts readiness scoring engine
-src/lib/progression.ts
-src/lib/trends.ts
-src/lib/ai.ts        OpenAI-compatible client and prompt loading
-src/lib/workflows.ts shared app workflows used by CLI and TUI
+bin/forge                Bun entrypoint
+src/index.ts             yargs CLI + default TUI launch
+src/tui/app.tsx          OpenTUI + Solid full-screen interface
+src/lib/runtime.ts       orchestration seam for CLI and TUI
+src/lib/tools.ts         typed tool registry for AI + deterministic tools
+src/lib/state-manager.ts transactional local-first state + patch journal
+src/lib/memory-adapter.ts patch-based plan and notes updates
+src/lib/validation.ts    structured AI parsing + retry
+src/lib/safety.ts        hard safety enforcement
+src/lib/evaluator.ts     coaching outcome metrics
+src/lib/workflows.ts     thin compatibility wrappers over the runtime
 tests/runtime.test.ts
+tests/harness-modules.test.ts
 ```
 
 Legacy Python sources remain under `forge/` for transition safety.
